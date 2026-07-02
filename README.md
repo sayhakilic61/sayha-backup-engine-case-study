@@ -64,7 +64,7 @@ flowchart LR
         MAN[/"K8s · OpenShift manifest'leri"/]
     end
 
-    ENG{{"Backup Engine · Go<br/>restic: şifreleme + dedup<br/>iş yönetimi + otomasyon"}}
+    ENG{{"Backup Engine · Go<br/>restic: şifreleme + dedup<br/>zamanlama + iş yönetimi"}}
 
     SRC --> ENG
 
@@ -140,7 +140,7 @@ parolalar koda gömülü değil, ortam değişkeninden okunur.
   garanti eder; yarım kalan bir restore tekrar çalıştırıldığında bozulmaya yol
   açmaz.
 - **6 motor için otomasyon:** Her veritabanı tipinin restore adımları motora
-  özgü ele alınır (dump/replay, servis durdurma-başlatma vb.).
+  özgü ele alınır (dump/replay, konteyner servisini yeniden başlatma vb.).
 - **DR runbook:** Cihaz tamamen kaybolduğunda izlenecek adımlar yazılı olarak
   tutulur (mount, repo erişimi, restore sırası).
 
