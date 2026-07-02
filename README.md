@@ -25,6 +25,11 @@ stratejisini uygulayan kendi geliştirdiğim bir yedekleme ve felaket kurtarma
 platformu. Go ile yazıldı; web arayüzü, token tabanlı kimlik doğrulama,
 **idempotent restore** otomasyonu ve tek tıkla felaket kurtarma içeriyor.
 
+Öne çıkan yanı — yalnızca veriyi değil **çalışan mimariyi** yedekler: konteyner
+volume'ları ile Kubernetes / OpenShift manifest'leri de yedeklenip geri yüklenir.
+Böylece felaket sonrası "veri geldi ama uygulama ayağa kalkmıyor" durumuna
+düşmezsin.
+
 Ev laboratuvarımda **sürekli** çalışıyor ve gerçek verileri koruyor — bir
 "demo" değil, günlük kullandığım bir sistem.
 
@@ -55,6 +60,8 @@ flowchart LR
         CB[(Couchbase)]
         FS[/Dosya Sistemi/]
         K8[/Kubernetes · OpenShift/]
+        VOL[/"Container volume'ları"/]
+        MAN[/"K8s · OpenShift manifest'leri"/]
     end
 
     ENG{{"Backup Engine · Go<br/>restic: şifreleme + dedup<br/>iş yönetimi + otomasyon"}}
@@ -85,6 +92,8 @@ arayüzünden yönetilir; kritik olaylar **ntfy** ile bildirilir.
 
 - **6 veritabanı motoru:** PostgreSQL, MySQL, MSSQL, MongoDB, Redis, Couchbase — her biri için motora özgü tutarlı (consistent) yedek alma.
 - **Dosya sistemi + Kubernetes / OpenShift** kaynak desteği.
+- **Konteyner mimarisi yedekleme:** Docker volume'ları ve konteyner konfigürasyonu yedeklenir; restore'da yalnızca veri değil **çalışan ortam** geri gelir.
+- **Kubernetes / OpenShift manifest yedekleme:** Kaynak tanımları (Deployment, Service, ConfigMap, PVC vb.) yedeklenip geri yüklenir — ortamı sıfırdan ayağa kaldırma.
 - **restic altyapısı:** uçtan uca şifreleme, blok düzeyinde tekilleştirme (dedup), anlık görüntü (snapshot) geçmişi.
 - **3-2-1 stratejisi:** 3 kopya (yerel + MinIO + QNAP), 2+ ortam, 1 offsite.
 - **Idempotent restore otomasyonu:** 6 motorun tamamı için tek tıkla, tekrarlanabilir geri yükleme.
@@ -92,6 +101,23 @@ arayüzünden yönetilir; kritik olaylar **ntfy** ile bildirilir.
 - **Web arayüzü + token tabanlı kimlik doğrulama.**
 - **Bildirimler:** ntfy ile iş sonucu / hata uyarıları.
 - **Konteynerize:** Docker Compose ile motor + MinIO; sağlık kontrollü (healthcheck).
+
+---
+
+## Neden farklı? — Yalnızca veri değil, çalışan mimari
+
+Çoğu yedekleme çözümü **veriyi** yedekler: veritabanı satırları, dosyalar. Ama
+felaket anında asıl ihtiyaç, **çalışan ortamı bir bütün olarak** geri
+getirebilmektir — container volume'ları, Kubernetes / OpenShift manifest'leri ve
+konfigürasyon dahil.
+
+SBE bu ikisini **tek motorda** birleştirir: hem veritabanlarını, hem de altında
+çalıştıkları konteyner / manifest topolojisini yedekler ve **idempotent** biçimde
+geri yükler. Sonuç: "veriyi kurtardık ama uygulama ayağa kalkmıyor" tuzağına
+düşmeden, ortamı sıfırdan yeniden ayağa kaldırabilme.
+
+> Sektörde çoğu basit yedekleme aracının atladığı nokta budur: **veri kurtarma ≠
+> ortam kurtarma.** SBE ikisini birlikte ele alır.
 
 ---
 
