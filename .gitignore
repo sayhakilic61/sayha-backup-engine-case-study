@@ -1,0 +1,12 @@
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+# Bu depo ASLA kaynak/kimlik içermez:
+.env
+.env.*
+*.key
+*.pem
+*.crt
+kubeconfig*.yaml
